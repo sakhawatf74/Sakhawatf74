@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task & Issue Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --danger: #f72585;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --dark: #212529;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: var(--dark);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 30px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+            outline: none;
+        }
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 1em;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #3a56d5;
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #dee2e6;
+            color: var(--dark);
+        }
+        .btn-outline:hover {
+            background-color: #f8f9fa;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            font-size: 14px;
+            color: #495057;
+        }
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        .badge {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .badge-pending {
+            background-color: #ffe3e3;
+            color: #c92a2a;
+        }
+        .badge-in-progress {
+            background-color: #fff3bf;
+            color: #e67700;
+        }
+        .badge-completed {
+            background-color: #d3f9d8;
+            color: #2b8a3e;
+        }
+        .badge-high {
+            background-color: #ffc9c9;
+            color: #a61e4d;
+        }
+        .badge-low {
+            background-color: #d3f9d8;
+            color: #2b8a3e;
+        }
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--primary);
+            font-size: 14px;
+        }
+        .date-input {
+            position: relative;
+        }
+        .date-input:after {
+            content: "\f073";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .container, .container * {
+                visibility: visible;
+            }
+            .container {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none;
+                padding: 0;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <i class="fas fa-tasks"></i>
+                Task & Issue Tracker
+            </h1>
+            <div class="no-print">
+                <button id="printBtn" class="btn btn-outline">
+                    <i class="fas fa-print"></i> Print Selected
+                </button>
+            </div>
+        </div>
+        
+        <form id="taskForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="module">Module</label>
+                    <select id="module">
+                        <option value="">Select Module</option>
+                        <option value="Inventory">Inventory</option>
+                        <option value="Planning">Planning</option>
+                        <option value="Production">Production</option>
+                        <option value="Lib">Lib</option>
+                        <option value="Merchandising">Merchandising</option>
+                        <option value="HR">HR</option>
+                        <option value="TNA">TNA</option>
+                        <option value="Printing">Printing</option>
+                        <option value="AOP">AOP</option>
+                        <option value="Report">Report</option>
+                        <option value="Commercial">Commercial</option>
+                        <option value="'Subcon">Subcon</option>
+                        <option value="Sample">Sample</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="pageName">Page Name</label>
+                    <input type="text" id="pageName" placeholder="Enter page name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="type">Type</label>
+                    <select id="type">
+                        <option value="">Select Type</option>
+                        <option value="System Bug">System Bug</option>
+                        <option value="Customization">Customization</option>
+                        <option value="New Feature">New Feature</option>
+                        <option value="Improvement">Improvement</option>
+                        <option value="Data Issue">Data Issue</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="issuePickedBy">Issue Picked By</label>
+                    <select id="issuePickedBy">
+                        <option value="">Select Person</option>
+                        <option value="Sakhawat">Sakhawat</option>
+                        <option value="Sobhan">Sobhan</option>
+                        <option value="Ayub">Ayub</option>
+                        <option value="Nayem">Nayem</option>
+                        <option value="Shatu">Shatu</option>
+                        <option value="Apu">Apu</option>
+                        <option value="Mannan">Mannan</option>
+                        <option value="Anis">Anis</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="priority">Priority</label>
+                    <select id="priority">
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low" selected>Low</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="assignedTo">Assigned To</label>
+                    <select id="assignedTo">
+                        <option value="">Select Person</option>
+                        <option value="Sakhawat">Sakhawat</option>
+                        <option value="Sobhan">Sobhan</option>
+                        <option value="Ayub">Ayub</option>
+                        <option value="Nayem">Nayem</option>
+                        <option value="Shatu">Shatu</option>
+                        <option value="Apu">Apu</option>
+                        <option value="Mannan">Mannan</option>
+                        <option value="Anis">Anis</option>
+                    </select>
+                </div>
+                
+                <div class="form-group date-input">
+                    <label for="issueReceiveDate">Issue Receive Date</label>
+                    <input type="date" id="issueReceiveDate">
+                </div>
+                
+                <div class="form-group date-input">
+                    <label for="expectedCompletion">Expected Completion</label>
+                    <input type="date" id="expectedCompletion">
+                </div>
+                
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label for="needToAction">Issue Detils</label>
+                    <textarea id="needToAction" rows="3" placeholder="Describe what action needs to be taken..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status">
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress" selected>In Progress</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                
+                <div class="form-group date-input">
+                    <label for="completeDate">Complete Date</label>
+                    <input type="date" id="completeDate">
+                </div>
+            </div>
+            
+            <div class="form-actions no-print">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-Submit"></i> Submit
+                </button>
+            </div>
+        </form>
+        
+        <h2><i class="fas fa-history"></i> Task History</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Module</th>
+                    <th>Page Name</th>
+                    <th>Type</th>
+                    <th>Priority</th>
+                    <th>Assigned To</th>
+                    <th>Receive Date</th>
+                    <th>Status</th>
+                    <th>Duration</th>
+                    <th class="no-print">Action</th>
+                </tr>
+            </thead>
+            <tbody id="taskTable">
+                <tr>
+                    <td>Inventory</td>
+                    <td>Stock Report</td>
+                    <td>System Bug</td>
+                    <td><span class="badge badge-high">High</span></td>
+                    <td>Sobhan</td>
+                    <td>2025-07-30</td>
+                    <td><span class="badge badge-in-progress">In Progress</span></td>
+                    <td>5 days</td>
+                    <td class="no-print">
+                        <div class="action-btns">
+                            <button class="action-btn">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="action-btn" style="color: var(--danger);">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                <!-- More rows will be added dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // DOM Elements
+        const form = document.getElementById('taskForm');
+        const taskTable = document.getElementById('taskTable');
+        const printBtn = document.getElementById('printBtn');
+        
+        // Set default dates
+        document.getElementById('issueReceiveDate').valueAsDate = new Date();
+        
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const module = document.getElementById('module').value;
+            const pageName = document.getElementById('pageName').value;
+            const type = document.getElementById('type').value;
+            const issuePickedBy = document.getElementById('issuePickedBy').value;
+            const priority = document.getElementById('priority').value;
+            const assignedTo = document.getElementById('assignedTo').value;
+            const issueReceiveDate = document.getElementById('issueReceiveDate').value;
+            const expectedCompletion = document.getElementById('expectedCompletion').value;
+            const needToAction = document.getElementById('needToAction').value;
+            const status = document.getElementById('status').value;
+            const completeDate = document.getElementById('completeDate').value;
+            
+            // Calculate duration
+            let duration = '';
+            if (issueReceiveDate && completeDate) {
+                const start = new Date(issueReceiveDate);
+                const end = new Date(completeDate);
+                const diffTime = Math.abs(end - start);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                duration = diffDays + " days";
+            }
+            
+            // Create new table row
+            const newRow = document.createElement('tr');
+            
+            // Status badge
+            let statusBadge = '';
+            if (status === 'Pending') {
+                statusBadge = '<span class="badge badge-pending">Pending</span>';
+            } else if (status === 'In Progress') {
+                statusBadge = '<span class="badge badge-in-progress">In Progress</span>';
+            } else if (status === 'Completed') {
+                statusBadge = '<span class="badge badge-completed">Completed</span>';
+            } else {
+                statusBadge = status;
+            }
+            
+            // Priority badge
+            let priorityBadge = '';
+            if (priority === 'High') {
+                priorityBadge = '<span class="badge badge-high">High</span>';
+            } else if (priority === 'Low') {
+                priorityBadge = '<span class="badge badge-low">Low</span>';
+            } else {
+                priorityBadge = priority;
+            }
+            
+            newRow.innerHTML = `
+                <td>${module}</td>
+                <td>${pageName}</td>
+                <td>${type}</td>
+                <td>${priorityBadge}</td>
+                <td>${assignedTo}</td>
+                <td>${issueReceiveDate}</td>
+                <td>${statusBadge}</td>
+                <td>${duration}</td>
+                <td class="no-print">
+                    <div class="action-btns">
+                        <button class="action-btn">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="action-btn" style="color: var(--danger);">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            
+            // Store all data as data attributes for editing
+            newRow.dataset.module = module;
+            newRow.dataset.pageName = pageName;
+            newRow.dataset.type = type;
+            newRow.dataset.issuePickedBy = issuePickedBy;
+            newRow.dataset.priority = priority;
+            newRow.dataset.assignedTo = assignedTo;
+            newRow.dataset.issueReceiveDate = issueReceiveDate;
+            newRow.dataset.expectedCompletion = expectedCompletion;
+            newRow.dataset.needToAction = needToAction;
+            newRow.dataset.status = status;
+            newRow.dataset.completeDate = completeDate;
+            
+            // Add to top of table
+            taskTable.insertBefore(newRow, taskTable.firstChild);
+            
+            // Reset form
+            form.reset();
+            document.getElementById('issueReceiveDate').valueAsDate = new Date();
+            
+            // Show success message
+            alert('Task saved successfully!');
+        });
+        
+        // Print functionality
+        printBtn.addEventListener('click', function() {
+            window.print();
+        });
+        
+        // Edit/Delete functionality (event delegation)
+        taskTable.addEventListener('click', function(e) {
+            if (e.target.closest('.fa-edit') || e.target.closest('.action-btn:first-child')) {
+                const row = e.target.closest('tr');
+                
+                // Fill form with row data from data attributes
+                document.getElementById('module').value = row.dataset.module;
+                document.getElementById('pageName').value = row.dataset.pageName;
+                document.getElementById('type').value = row.dataset.type;
+                document.getElementById('issuePickedBy').value = row.dataset.issuePickedBy;
+                document.getElementById('priority').value = row.dataset.priority;
+                document.getElementById('assignedTo').value = row.dataset.assignedTo;
+                document.getElementById('issueReceiveDate').value = row.dataset.issueReceiveDate;
+                document.getElementById('expectedCompletion').value = row.dataset.expectedCompletion;
+                document.getElementById('needToAction').value = row.dataset.needToAction;
+                document.getElementById('status').value = row.dataset.status;
+                document.getElementById('completeDate').value = row.dataset.completeDate;
+                
+                // Remove the row
+                row.remove();
+            }
+            
+            if (e.target.closest('.fa-trash') || e.target.closest('.action-btn:last-child')) {
+                if (confirm('Are you sure you want to delete this task?')) {
+                    e.target.closest('tr').remove();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
